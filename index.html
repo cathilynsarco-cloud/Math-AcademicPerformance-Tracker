@@ -153,9 +153,9 @@
       background: var(--card);
       border-right: 2px solid var(--border);
       box-shadow: 2px 0 5px rgba(0,0,0,0.05);
-      width: 140px !important;
-      min-width: 140px !important;
-      max-width: 140px !important;
+      width: 145px !important;
+      min-width: 145px !important;
+      max-width: 145px !important;
     }
 
     th:first-child {
@@ -176,8 +176,34 @@
       word-break: break-word;
     }
     body.teacher-mode .student-name { cursor: pointer; text-decoration: underline dotted var(--primary); }
-    .avatar { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); object-fit: cover; flex-shrink: 0; }
-    body.teacher-mode .avatar { cursor: pointer; border: 2px dashed var(--primary); }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .emoji-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #eef2ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      line-height: 1;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    body.teacher-mode .avatar,
+    body.teacher-mode .emoji-avatar {
+      cursor: pointer;
+      border: 2px dashed var(--primary);
+    }
 
     .act-header-wrapper { display: block; color: inherit; text-decoration: none; padding: 0.1rem; border-radius: 6px; transition: background 0.15s; }
     .act-header-wrapper.has-link { cursor: pointer; }
@@ -270,8 +296,35 @@
 
       <div class="form-grid" id="form-section-controls" style="display: none;">
         <input type="text" id="new-student-name" placeholder="Student Name" />
+        <select id="new-student-emoji" title="Choose Emoji Avatar">
+          <optgroup label="Cute / Girly (10)">
+            <option value="💖">💖 Sparkling Heart</option>
+            <option value="👑">👑 Crown</option>
+            <option value="🎀">🎀 Ribbon</option>
+            <option value="🌷">🌷 Tulip</option>
+            <option value="🍓">🍓 Strawberry</option>
+            <option value="✨">✨ Sparkles</option>
+            <option value="🧸">🧸 Teddy Bear</option>
+            <option value="🦋">🦋 Butterfly</option>
+            <option value="🌸">🌸 Cherry Blossom</option>
+            <option value="💕">💕 Two Hearts</option>
+          </optgroup>
+          <optgroup label="Sports / Cool Boys (10)">
+            <option value="🏀">🏀 Basketball</option>
+            <option value="😎">😎 Cool Sunglasses</option>
+            <option value="🧢">🧢 Cap</option>
+            <option value="⚽">⚽ Soccer</option>
+            <option value="🎮">🎮 Gaming</option>
+            <option value="🛹">🛹 Skateboard</option>
+            <option value="⚡">⚡ Lightning</option>
+            <option value="🏆">🏆 Trophy</option>
+            <option value="🎧">🎧 Headphones</option>
+            <option value="🏈">🏈 Football</option>
+          </optgroup>
+          <option value="custom">🎨 Type Custom Emoji...</option>
+        </select>
         <div class="file-input-wrapper">
-          <span class="file-input-label" id="student-avatar-label">👤 Upload Photo</span>
+          <span class="file-input-label" id="student-avatar-label">📷 Or Upload Photo</span>
           <input type="file" id="new-student-avatar-file" accept="image/*" onchange="updateLabel(this, 'student-avatar-label')" />
         </div>
         <button class="btn" onclick="addStudent()">+ Add Student</button>
@@ -335,507 +388,4 @@
     const docRef = db.collection('dashboard').doc('state');
 
     const TEACHER_PASS = "121488";
-    const DEFAULT_BANNER = "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=1200&auto=format&fit=crop&q=60";
-    const DEFAULT_COVER = "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=600&auto=format&fit=crop&q=60";
-
-    let isTeacher = false;
-    let currentSectionId = null;
-    let currentTerm = 1;
-    let activeEditingStudentId = null;
-    let activeEditingSectionId = null;
-
-    let state = {
-      banner: DEFAULT_BANNER,
-      sections: [],
-      students: [],
-      activities: [],
-      completions: {}
-    };
-
-    docRef.onSnapshot((doc) => {
-      if (doc.exists) {
-        const data = doc.data() || {};
-        state = {
-          banner: data.banner || DEFAULT_BANNER,
-          sections: Array.isArray(data.sections) ? data.sections : [],
-          students: Array.isArray(data.students) ? data.students : [],
-          activities: Array.isArray(data.activities) ? data.activities : [],
-          completions: (data.completions && typeof data.completions === 'object') ? data.completions : {}
-        };
-        render();
-      } else if (isTeacher) {
-        saveState();
-      }
-    });
-
-    async function saveState() {
-      if (!isTeacher) return false;
-      try {
-        await docRef.set(state);
-        return true;
-      } catch (err) {
-        console.error("Failed to save state:", err);
-        alert("Could not save changes to storage. Check your connection or image file size.");
-        return false;
-      }
-    }
-
-    function toggleMode() {
-      if (!isTeacher) {
-        const pass = prompt("Enter Teacher Passcode:");
-        if (pass === TEACHER_PASS) {
-          isTeacher = true;
-          document.body.classList.add('teacher-mode');
-          document.getElementById('mode-indicator').className = "mode-badge mode-teacher";
-          document.getElementById('mode-indicator').innerText = "✏️ Teacher Mode";
-          document.getElementById('toggle-mode-btn').innerText = "🔒 Exit Teacher Mode";
-        } else if (pass !== null) {
-          alert("Incorrect Passcode!");
-        }
-      } else {
-        isTeacher = false;
-        activeEditingStudentId = null;
-        activeEditingSectionId = null;
-        document.body.classList.remove('teacher-mode');
-        document.getElementById('mode-indicator').className = "mode-badge mode-student";
-        document.getElementById('mode-indicator').innerText = "👀 Student View";
-        document.getElementById('toggle-mode-btn').innerText = "🔑 Teacher Login";
-      }
-      render();
-    }
-
-    function switchTerm(termNumber) {
-      if (![1, 2, 3].includes(termNumber)) return;
-      currentTerm = termNumber;
-      [1, 2, 3].forEach(t => {
-        const btn = document.getElementById(`term-${t}-btn`);
-        btn.classList.toggle('active', t === termNumber);
-      });
-      renderSectionTable();
-    }
-
-    function updateLabel(input, labelId) {
-      if (!isTeacher) {
-        input.value = '';
-        return;
-      }
-      if (input.files && input.files[0]) {
-        document.getElementById(labelId).innerText = "📷 " + input.files[0].name;
-      }
-    }
-
-    function renderHome() {
-      document.getElementById('main-banner').style.backgroundImage = `url('${sanitizeUrl(state.banner) || DEFAULT_BANNER}')`;
-
-      const grid = document.getElementById('sections-grid');
-      grid.innerHTML = '';
-
-      state.sections.forEach(sec => {
-        const studentCount = state.students.filter(s => s.sectionId === sec.id).length;
-        const coverUrl = sanitizeUrl(sec.cover) || DEFAULT_COVER;
-
-        const card = document.createElement('div');
-        card.className = 'section-card';
-        card.innerHTML = `
-          <div class="card-cover" style="background-image: url('${coverUrl}');">
-            <div class="card-actions">
-              <button class="action-badge-btn" onclick="renameSection(event, '${escapeHtml(sec.id)}')">✏️ Rename</button>
-              <button class="action-badge-btn" onclick="triggerCoverChange(event, '${escapeHtml(sec.id)}')">📷 Cover</button>
-              <button class="action-badge-btn" style="background:var(--danger);" onclick="deleteSection(event, '${escapeHtml(sec.id)}')">🗑️</button>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="card-title">${escapeHtml(sec.name)}</div>
-            <div class="card-meta">👥 ${studentCount} Students Enrolled</div>
-          </div>
-        `;
-        card.onclick = (e) => {
-          if (e.target.closest('button')) return;
-          openSection(sec.id);
-        };
-        grid.appendChild(card);
-      });
-    }
-
-    function openSection(secId) {
-      const found = state.sections.find(s => s.id === secId);
-      if (!found) return;
-      currentSectionId = found.id;
-      document.getElementById('home-view').style.display = 'none';
-      document.getElementById('section-view').style.display = 'block';
-      document.getElementById('breadcrumb').style.display = 'flex';
-      document.getElementById('form-section-controls').style.display = 'grid';
-      document.getElementById('active-section-title').innerText = found.name;
-      switchTerm(1);
-    }
-
-    function showHome() {
-      currentSectionId = null;
-      document.getElementById('home-view').style.display = 'block';
-      document.getElementById('section-view').style.display = 'none';
-      document.getElementById('breadcrumb').style.display = 'none';
-      document.getElementById('form-section-controls').style.display = 'none';
-      renderHome();
-    }
-
-    function renderSectionTable() {
-      const section = state.sections.find(s => s.id === currentSectionId);
-      if (!section) {
-        showHome();
-        return;
-      }
-
-      const headerRow = document.getElementById('table-header');
-      const tbody = document.getElementById('table-body');
-
-      const students = state.students.filter(s => s.sectionId === section.id);
-      const activities = state.activities.filter(a =>
-        a.sectionId === section.id && (a.term === currentTerm || (!a.term && currentTerm === 1))
-      );
-
-      headerRow.innerHTML = `<th>Student</th>`;
-      activities.forEach((act, idx) => {
-        const dateBadge = act.date
-          ? `<div style="font-size:0.65rem; color:var(--primary); font-weight:600;">📅 ${escapeHtml(act.date)}</div>`
-          : '';
-
-        const teacherControls = isTeacher
-          ? `<div style="margin-top:2px;">
-              <button class="icon-btn-sm" onclick="editActivity('${escapeHtml(act.id)}')">✏️</button>
-              <button class="icon-btn-sm" style="color:var(--danger);" onclick="deleteActivity('${escapeHtml(act.id)}')">🗑️</button>
-             </div>`
-          : '';
-
-        const safeLink = sanitizeUrl(act.link);
-        const hasLink = !!safeLink;
-        const linkAttr = hasLink ? `href="${safeLink}" target="_blank" rel="noopener noreferrer"` : '';
-
-        headerRow.innerHTML += `
-          <th>
-            <a ${linkAttr} class="act-header-wrapper ${hasLink ? 'has-link' : ''}">
-              <div style="font-weight:bold; font-size:0.75rem;">Act #${idx + 1} ${hasLink ? '🔗' : ''}</div>
-              <div class="act-title-text" title="${escapeHtml(act.title)}">${escapeHtml(act.title)}</div>
-              ${dateBadge}
-            </a>
-            ${teacherControls}
-          </th>
-        `;
-      });
-
-      tbody.innerHTML = '';
-      students.forEach(student => {
-        const tr = document.createElement('tr');
-
-        const deleteStudentBtn = isTeacher
-          ? `<button class="icon-btn-sm" style="color:var(--danger);" onclick="deleteStudent('${escapeHtml(student.id)}')">🗑️</button>`
-          : '';
-
-        const safeAvatar = sanitizeUrl(student.avatar) || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(student.name)}`;
-        const avatarAttrs = isTeacher ? `onclick="triggerAvatarChange('${escapeHtml(student.id)}')"` : '';
-        const nameAttrs = isTeacher ? `onclick="editStudentName('${escapeHtml(student.id)}')"` : '';
-
-        const studentCell = `
-          <td>
-            <div class="student-info">
-              <img src="${safeAvatar}" alt="${escapeHtml(student.name)}" class="avatar" ${avatarAttrs} />
-              <div style="flex:1; min-width: 0;">
-                <strong class="student-name" ${nameAttrs}>${escapeHtml(student.name)}</strong>
-              </div>
-              ${deleteStudentBtn}
-            </div>
-          </td>
-        `;
-
-        const taskCells = activities.map(act => {
-          const key = `${student.id}_${act.id}`;
-          const isDone = !!state.completions[key];
-          const tokenSymbol = escapeHtml(act.token || '⭐');
-
-          return `
-            <td>
-              <button
-                type="button"
-                class="token-btn ${isDone ? '' : 'empty'}"
-                onclick="toggleToken('${escapeHtml(student.id)}', '${escapeHtml(act.id)}')"
-                ${!isTeacher ? 'disabled aria-disabled="true"' : ''}
-              >
-                ${tokenSymbol}
-              </button>
-            </td>
-          `;
-        }).join('');
-
-        tr.innerHTML = studentCell + taskCells;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function editStudentName(studentId) {
-      if (!isTeacher) return;
-      const student = state.students.find(s => String(s.id) === String(studentId));
-      if (student) {
-        const newName = prompt("Edit Student Name:", student.name);
-        if (newName && newName.trim() !== "") {
-          student.name = newName.trim();
-          saveState();
-        }
-      }
-    }
-
-    function editActivity(actId) {
-      if (!isTeacher) return;
-      const act = state.activities.find(a => a.id === actId);
-      if (!act) return;
-
-      const newTitle = prompt("Edit Activity Title:", act.title);
-      if (newTitle === null) return;
-
-      const newDate = prompt("Edit Date (YYYY-MM-DD):", act.date || "");
-      if (newDate === null) return;
-
-      const newLink = prompt("Edit URL Link:", act.link || "");
-      if (newLink === null) return;
-
-      const newToken = prompt("Edit Token Icon:", act.token || "⭐");
-      if (newToken === null) return;
-
-      act.title = newTitle.trim() || act.title;
-      act.date = newDate.trim();
-      act.link = newLink.trim();
-      act.token = newToken.trim() || act.token;
-
-      saveState();
-    }
-
-    function renameSection(event, secId) {
-      event.stopPropagation();
-      if (!isTeacher) return;
-      const sec = state.sections.find(s => s.id === secId);
-      if (sec) {
-        const newName = prompt("Rename Section:", sec.name);
-        if (newName && newName.trim() !== "") {
-          sec.name = newName.trim();
-          saveState();
-        }
-      }
-    }
-
-    function toggleToken(studentId, actId) {
-      if (!isTeacher) return;
-      const key = `${studentId}_${actId}`;
-      state.completions[key] = !state.completions[key];
-      saveState();
-    }
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = error => reject(error);
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function triggerBannerChange() {
-      if (!isTeacher) return;
-      document.getElementById('global-banner-picker').click();
-    }
-
-    async function handleBannerFileSelect(event) {
-      const file = event.target.files[0];
-      event.target.value = '';
-      if (!isTeacher || !file) return;
-      state.banner = await fileToBase64(file);
-      await saveState();
-    }
-
-    async function addSection() {
-      if (!isTeacher) return;
-      const name = document.getElementById('new-section-name').value.trim();
-      const fileInput = document.getElementById('new-section-cover-file');
-      if (!name) return alert("Enter section name");
-
-      let cover = "";
-      if (fileInput.files && fileInput.files[0]) {
-        cover = await fileToBase64(fileInput.files[0]);
-      }
-
-      state.sections.push({ id: 'sec_' + Date.now(), name, cover });
-      document.getElementById('new-section-name').value = '';
-      fileInput.value = '';
-      document.getElementById('section-cover-label').innerText = "📷 Upload Cover";
-      await saveState();
-    }
-
-    async function deleteSection(event, secId) {
-      event.stopPropagation();
-      if (!isTeacher) return;
-      if (confirm("Delete section and students?")) {
-        const removedStudentIds = new Set(
-          state.students.filter(s => s.sectionId === secId).map(s => String(s.id))
-        );
-        const removedActIds = new Set(
-          state.activities.filter(a => a.sectionId === secId).map(a => String(a.id))
-        );
-
-        state.sections = state.sections.filter(s => s.id !== secId);
-        state.students = state.students.filter(s => s.sectionId !== secId);
-        state.activities = state.activities.filter(a => a.sectionId !== secId);
-
-        Object.keys(state.completions).forEach(key => {
-          const [sId, aId] = key.split('_');
-          if (removedStudentIds.has(sId) || removedActIds.has(aId)) {
-            delete state.completions[key];
-          }
-        });
-
-        if (currentSectionId === secId) {
-          showHome();
-        }
-        await saveState();
-      }
-    }
-
-    async function deleteStudent(studentId) {
-      if (!isTeacher) return;
-      if (confirm("Remove student?")) {
-        state.students = state.students.filter(s => String(s.id) !== String(studentId));
-        Object.keys(state.completions).forEach(key => {
-          if (key.startsWith(`${studentId}_`)) {
-            delete state.completions[key];
-          }
-        });
-        await saveState();
-      }
-    }
-
-    async function deleteActivity(actId) {
-      if (!isTeacher) return;
-      if (confirm("Delete activity?")) {
-        state.activities = state.activities.filter(a => a.id !== actId);
-        Object.keys(state.completions).forEach(key => {
-          if (key.endsWith(`_${actId}`)) {
-            delete state.completions[key];
-          }
-        });
-        await saveState();
-      }
-    }
-
-    function triggerCoverChange(event, secId) {
-      event.stopPropagation();
-      if (!isTeacher) return;
-      activeEditingSectionId = secId;
-      document.getElementById('global-cover-picker').click();
-    }
-
-    async function handleCoverFileSelect(event) {
-      const file = event.target.files[0];
-      const targetId = activeEditingSectionId;
-      activeEditingSectionId = null;
-      event.target.value = '';
-      if (!isTeacher || !file || !targetId) return;
-
-      const base64 = await fileToBase64(file);
-      const sec = state.sections.find(s => s.id === targetId);
-      if (sec) {
-        sec.cover = base64;
-        await saveState();
-      }
-    }
-
-    function triggerAvatarChange(studentId) {
-      if (!isTeacher) return;
-      activeEditingStudentId = studentId;
-      document.getElementById('global-avatar-picker').click();
-    }
-
-    async function handleAvatarFileSelect(event) {
-      const file = event.target.files[0];
-      const targetId = activeEditingStudentId;
-      activeEditingStudentId = null;
-      event.target.value = '';
-      if (!isTeacher || !file || !targetId) return;
-
-      const base64 = await fileToBase64(file);
-      const student = state.students.find(s => String(s.id) === String(targetId));
-      if (student) {
-        student.avatar = base64;
-        await saveState();
-      }
-    }
-
-    async function addStudent() {
-      if (!isTeacher) return;
-      const name = document.getElementById('new-student-name').value.trim();
-      const fileInput = document.getElementById('new-student-avatar-file');
-      if (!name || !currentSectionId) return alert("Enter student name");
-
-      let avatar = `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`;
-      if (fileInput.files && fileInput.files[0]) {
-        avatar = await fileToBase64(fileInput.files[0]);
-      }
-
-      state.students.push({
-        id: String(Date.now()),
-        name,
-        sectionId: currentSectionId,
-        avatar
-      });
-
-      document.getElementById('new-student-name').value = '';
-      fileInput.value = '';
-      document.getElementById('student-avatar-label').innerText = "👤 Upload Photo";
-      await saveState();
-    }
-
-    async function assignActivity() {
-      if (!isTeacher) return;
-      const title = document.getElementById('new-act-title').value.trim();
-      const date = document.getElementById('new-act-date').value;
-      const link = document.getElementById('new-act-link').value.trim();
-      const token = document.getElementById('new-act-token').value;
-
-      if (!title || !currentSectionId) return alert("Enter task title");
-
-      state.activities.push({
-        id: 'act_' + Date.now(),
-        title, date, link, token,
-        sectionId: currentSectionId,
-        term: currentTerm
-      });
-
-      document.getElementById('new-act-title').value = '';
-      document.getElementById('new-act-date').value = '';
-      document.getElementById('new-act-link').value = '';
-      await saveState();
-    }
-
-    function sanitizeUrl(url) {
-      if (!url || typeof url !== 'string') return '';
-      const trimmed = url.trim();
-      if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|gif|webp);base64,)/i.test(trimmed)) {
-        return trimmed;
-      }
-      return '';
-    }
-
-    function escapeHtml(text) {
-      return String(text || '')
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function render() {
-      if (currentSectionId) {
-        renderSectionTable();
-      } else {
-        renderHome();
-      }
-    }
-  </script>
-</body>
-</html>
+    const DEFAULT_BANNER = "
