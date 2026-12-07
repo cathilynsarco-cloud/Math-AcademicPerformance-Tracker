@@ -50,9 +50,10 @@
 
     .banner-edit-btn {
       position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.6); color: white;
-      border: none; padding: 0.5rem 0.8rem; border-radius: 8px; font-size: 0.8rem; cursor: pointer; display: none;
+      border: none; padding: 0.5rem 0.8rem; border-radius: 8px; font-size: 0.8rem;
+      cursor: pointer; display: none; pointer-events: none;
     }
-    body.teacher-mode .banner-edit-btn { display: block; }
+    body.teacher-mode .banner-edit-btn { display: block; pointer-events: auto; }
 
     .grid-container {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;
@@ -75,9 +76,10 @@
     .card-meta { font-size: 0.85rem; color: var(--muted); }
 
     .card-actions {
-      position: absolute; top: 10px; right: 10px; display: none; gap: 0.3rem; flex-wrap: wrap;
+      position: absolute; top: 10px; right: 10px; display: none; gap: 0.3rem;
+      flex-wrap: wrap; pointer-events: none;
     }
-    body.teacher-mode .card-actions { display: flex; }
+    body.teacher-mode .card-actions { display: flex; pointer-events: auto; }
     .action-badge-btn {
       background: rgba(0,0,0,0.7); color: white; border: none; padding: 0.3rem 0.5rem;
       border-radius: 6px; font-size: 0.75rem; cursor: pointer;
@@ -102,7 +104,6 @@
       position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
     }
 
-    /* TERM TABS STYLING */
     .term-tabs {
       display: flex;
       gap: 0.5rem;
@@ -125,21 +126,19 @@
       border-color: var(--primary);
     }
 
-    .table-wrapper { 
-      overflow-x: auto; 
-      background: var(--card); 
-      border-radius: 12px; 
-      border: 1px solid var(--border); 
+    .table-wrapper {
+      overflow-x: auto;
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
     }
     table { width: 100%; border-collapse: separate; border-spacing: 0; }
     th, td { padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
-    th { background: #f1f5f9; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
 
-    /* FREEZE TOP HEADER ROW */
-    th { 
-      background: #f1f5f9; 
-      font-size: 0.75rem; 
-      color: var(--muted); 
+    th {
+      background: #f1f5f9;
+      font-size: 0.75rem;
+      color: var(--muted);
       text-transform: uppercase;
       position: sticky;
       top: 0;
@@ -147,7 +146,6 @@
       box-shadow: 0 2px 5px rgba(0,0,0,0.05);
     }
 
-    /* FREEZE & COMPACT FIRST COLUMN (STUDENTS) */
     th:first-child, td:first-child {
       position: sticky;
       left: 0;
@@ -160,24 +158,22 @@
       max-width: 140px !important;
     }
 
-    /* TOP-LEFT CORNER CELL OVERLAP FIX */
     th:first-child {
       background: #f1f5f9;
       z-index: 11;
     }
 
-    /* COMPACT ACTIVITY COLUMNS FOR MOBILE FITTING */
     th:not(:first-child), td:not(:first-child) {
       min-width: 65px;
       max-width: 80px;
     }
 
     .student-info { display: flex; align-items: center; gap: 0.35rem; text-align: left; }
-    .student-name { 
-      cursor: default; 
-      font-size: 0.78rem; 
-      line-height: 1.1; 
-      word-break: break-word; 
+    .student-name {
+      cursor: default;
+      font-size: 0.78rem;
+      line-height: 1.1;
+      word-break: break-word;
     }
     body.teacher-mode .student-name { cursor: pointer; text-decoration: underline dotted var(--primary); }
     .avatar { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); object-fit: cover; flex-shrink: 0; }
@@ -186,11 +182,11 @@
     .act-header-wrapper { display: block; color: inherit; text-decoration: none; padding: 0.1rem; border-radius: 6px; transition: background 0.15s; }
     .act-header-wrapper.has-link { cursor: pointer; }
     .act-header-wrapper.has-link:hover { background: #e2e8f0; }
-    .act-title-text { 
-      font-size: 0.7rem; 
-      color: var(--text); 
-      font-weight: bold; 
-      text-transform: none; 
+    .act-title-text {
+      font-size: 0.7rem;
+      color: var(--text);
+      font-weight: bold;
+      text-transform: none;
       margin-top: 2px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -209,13 +205,14 @@
       color: initial !important;
       -webkit-text-fill-color: initial !important;
     }
-    .token-btn:hover { transform: scale(1.2); }
+    body.teacher-mode .token-btn:hover { transform: scale(1.2); }
     .token-btn.empty {
       opacity: 0.18 !important;
       filter: grayscale(100%) !important;
     }
     .token-btn:disabled {
       cursor: default;
+      pointer-events: none;
       opacity: 1 !important;
       filter: none !important;
       color: initial !important;
@@ -238,7 +235,7 @@
   <input type="file" id="global-avatar-picker" accept="image/*" style="display:none;" onchange="handleAvatarFileSelect(event)" />
 
   <div class="header-banner" id="main-banner" style="background-image: url('https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=1200&auto=format&fit=crop&q=60');">
-    <button class="banner-edit-btn" onclick="document.getElementById('global-banner-picker').click()">📷 Change Header Banner</button>
+    <button class="banner-edit-btn" onclick="triggerBannerChange()">📷 Change Header Banner</button>
     <div class="banner-overlay">
       <div class="container banner-content">
         <div>
@@ -261,7 +258,7 @@
 
     <div class="teacher-panel">
       <h3 style="margin-bottom: 0.75rem;">✏️ Teacher Controls</h3>
-      
+
       <div class="form-grid" id="form-add-section" style="margin-bottom: 1rem;">
         <input type="text" id="new-section-name" placeholder="New Section Name" />
         <div class="file-input-wrapper">
@@ -278,9 +275,9 @@
           <input type="file" id="new-student-avatar-file" accept="image/*" onchange="updateLabel(this, 'student-avatar-label')" />
         </div>
         <button class="btn" onclick="addStudent()">+ Add Student</button>
-        
+
         <div style="grid-column: 1 / -1; height: 1px; background: var(--border); margin: 0.25rem 0;"></div>
-        
+
         <input type="text" id="new-act-title" placeholder="Task Title" />
         <input type="date" id="new-act-date" title="Activity Date" />
         <input type="url" id="new-act-link" placeholder="Attachment/Drive Link (Optional)" />
@@ -301,7 +298,6 @@
     </div>
 
     <div id="section-view" style="display: none;">
-      <!-- Term Switching Bar -->
       <div class="term-tabs">
         <button class="term-tab active" id="term-1-btn" onclick="switchTerm(1)">Term 1</button>
         <button class="term-tab" id="term-2-btn" onclick="switchTerm(2)">Term 2</button>
@@ -339,14 +335,17 @@
     const docRef = db.collection('dashboard').doc('state');
 
     const TEACHER_PASS = "121488";
+    const DEFAULT_BANNER = "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=1200&auto=format&fit=crop&q=60";
+    const DEFAULT_COVER = "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=600&auto=format&fit=crop&q=60";
+
     let isTeacher = false;
-    let currentSection = null;
+    let currentSectionId = null;
     let currentTerm = 1;
     let activeEditingStudentId = null;
     let activeEditingSectionId = null;
 
     let state = {
-      banner: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=1200&auto=format&fit=crop&q=60",
+      banner: DEFAULT_BANNER,
       sections: [],
       students: [],
       activities: [],
@@ -355,15 +354,30 @@
 
     docRef.onSnapshot((doc) => {
       if (doc.exists) {
-        state = doc.data();
+        const data = doc.data() || {};
+        state = {
+          banner: data.banner || DEFAULT_BANNER,
+          sections: Array.isArray(data.sections) ? data.sections : [],
+          students: Array.isArray(data.students) ? data.students : [],
+          activities: Array.isArray(data.activities) ? data.activities : [],
+          completions: (data.completions && typeof data.completions === 'object') ? data.completions : {}
+        };
         render();
-      } else {
+      } else if (isTeacher) {
         saveState();
       }
     });
 
-    function saveState() {
-      docRef.set(state);
+    async function saveState() {
+      if (!isTeacher) return false;
+      try {
+        await docRef.set(state);
+        return true;
+      } catch (err) {
+        console.error("Failed to save state:", err);
+        alert("Could not save changes to storage. Check your connection or image file size.");
+        return false;
+      }
     }
 
     function toggleMode() {
@@ -380,6 +394,8 @@
         }
       } else {
         isTeacher = false;
+        activeEditingStudentId = null;
+        activeEditingSectionId = null;
         document.body.classList.remove('teacher-mode');
         document.getElementById('mode-indicator').className = "mode-badge mode-student";
         document.getElementById('mode-indicator').innerText = "👀 Student View";
@@ -389,44 +405,43 @@
     }
 
     function switchTerm(termNumber) {
+      if (![1, 2, 3].includes(termNumber)) return;
       currentTerm = termNumber;
       [1, 2, 3].forEach(t => {
         const btn = document.getElementById(`term-${t}-btn`);
-        if (t === termNumber) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
-        }
+        btn.classList.toggle('active', t === termNumber);
       });
       renderSectionTable();
     }
 
     function updateLabel(input, labelId) {
+      if (!isTeacher) {
+        input.value = '';
+        return;
+      }
       if (input.files && input.files[0]) {
         document.getElementById(labelId).innerText = "📷 " + input.files[0].name;
       }
     }
 
     function renderHome() {
-      if (state.banner) {
-        document.getElementById('main-banner').style.backgroundImage = `url('${state.banner}')`;
-      }
+      document.getElementById('main-banner').style.backgroundImage = `url('${sanitizeUrl(state.banner) || DEFAULT_BANNER}')`;
 
       const grid = document.getElementById('sections-grid');
       grid.innerHTML = '';
 
-      (state.sections || []).forEach(sec => {
-        const studentCount = (state.students || []).filter(s => s.sectionId === sec.id).length;
-        const defaultCover = "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=600&auto=format&fit=crop&q=60";
-        
+      state.sections.forEach(sec => {
+        const studentCount = state.students.filter(s => s.sectionId === sec.id).length;
+        const coverUrl = sanitizeUrl(sec.cover) || DEFAULT_COVER;
+
         const card = document.createElement('div');
         card.className = 'section-card';
         card.innerHTML = `
-          <div class="card-cover" style="background-image: url('${sec.cover || defaultCover}');">
+          <div class="card-cover" style="background-image: url('${coverUrl}');">
             <div class="card-actions">
-              <button class="action-badge-btn" onclick="renameSection(event, '${sec.id}')">✏️ Rename</button>
-              <button class="action-badge-btn" onclick="triggerCoverChange(event, '${sec.id}')">📷 Cover</button>
-              <button class="action-badge-btn" style="background:var(--danger);" onclick="deleteSection(event, '${sec.id}')">🗑️</button>
+              <button class="action-badge-btn" onclick="renameSection(event, '${escapeHtml(sec.id)}')">✏️ Rename</button>
+              <button class="action-badge-btn" onclick="triggerCoverChange(event, '${escapeHtml(sec.id)}')">📷 Cover</button>
+              <button class="action-badge-btn" style="background:var(--danger);" onclick="deleteSection(event, '${escapeHtml(sec.id)}')">🗑️</button>
             </div>
           </div>
           <div class="card-body">
@@ -435,24 +450,27 @@
           </div>
         `;
         card.onclick = (e) => {
-          if (e.target.tagName !== 'BUTTON') openSection(sec.id);
+          if (e.target.closest('button')) return;
+          openSection(sec.id);
         };
         grid.appendChild(card);
       });
     }
 
     function openSection(secId) {
-      currentSection = (state.sections || []).find(s => s.id === secId);
+      const found = state.sections.find(s => s.id === secId);
+      if (!found) return;
+      currentSectionId = found.id;
       document.getElementById('home-view').style.display = 'none';
       document.getElementById('section-view').style.display = 'block';
       document.getElementById('breadcrumb').style.display = 'flex';
       document.getElementById('form-section-controls').style.display = 'grid';
-      document.getElementById('active-section-title').innerText = currentSection ? currentSection.name : '';
-      switchTerm(1); // Default to Term 1 upon entering
+      document.getElementById('active-section-title').innerText = found.name;
+      switchTerm(1);
     }
 
     function showHome() {
-      currentSection = null;
+      currentSectionId = null;
       document.getElementById('home-view').style.display = 'block';
       document.getElementById('section-view').style.display = 'none';
       document.getElementById('breadcrumb').style.display = 'none';
@@ -461,31 +479,36 @@
     }
 
     function renderSectionTable() {
-      if (!currentSection) return;
+      const section = state.sections.find(s => s.id === currentSectionId);
+      if (!section) {
+        showHome();
+        return;
+      }
 
       const headerRow = document.getElementById('table-header');
       const tbody = document.getElementById('table-body');
 
-      const students = (state.students || []).filter(s => s.sectionId === currentSection.id);
-      
-      // Filter activities for current section AND current term
-      const activities = (state.activities || []).filter(a => 
-        a.sectionId === currentSection.id && (a.term === currentTerm || (!a.term && currentTerm === 1))
+      const students = state.students.filter(s => s.sectionId === section.id);
+      const activities = state.activities.filter(a =>
+        a.sectionId === section.id && (a.term === currentTerm || (!a.term && currentTerm === 1))
       );
 
       headerRow.innerHTML = `<th>Student</th>`;
       activities.forEach((act, idx) => {
-        const dateBadge = act.date ? `<div style="font-size:0.65rem; color:var(--primary); font-weight:600;">📅 ${act.date}</div>` : '';
-
-        const teacherControls = isTeacher 
-          ? `<div style="margin-top:2px;">
-              <button class="icon-btn-sm" onclick="editActivity('${act.id}')">✏️</button>
-              <button class="icon-btn-sm" style="color:var(--danger);" onclick="deleteActivity('${act.id}')">🗑️</button>
-             </div>` 
+        const dateBadge = act.date
+          ? `<div style="font-size:0.65rem; color:var(--primary); font-weight:600;">📅 ${escapeHtml(act.date)}</div>`
           : '';
 
-        const hasLink = !!act.link;
-        const linkAttr = hasLink ? `href="${act.link}" target="_blank"` : '';
+        const teacherControls = isTeacher
+          ? `<div style="margin-top:2px;">
+              <button class="icon-btn-sm" onclick="editActivity('${escapeHtml(act.id)}')">✏️</button>
+              <button class="icon-btn-sm" style="color:var(--danger);" onclick="deleteActivity('${escapeHtml(act.id)}')">🗑️</button>
+             </div>`
+          : '';
+
+        const safeLink = sanitizeUrl(act.link);
+        const hasLink = !!safeLink;
+        const linkAttr = hasLink ? `href="${safeLink}" target="_blank" rel="noopener noreferrer"` : '';
 
         headerRow.innerHTML += `
           <th>
@@ -502,35 +525,41 @@
       tbody.innerHTML = '';
       students.forEach(student => {
         const tr = document.createElement('tr');
-        
-        const deleteStudentBtn = isTeacher 
-          ? `<button class="icon-btn-sm" style="color:var(--danger);" onclick="deleteStudent(${student.id})">🗑️</button>` 
+
+        const deleteStudentBtn = isTeacher
+          ? `<button class="icon-btn-sm" style="color:var(--danger);" onclick="deleteStudent('${escapeHtml(student.id)}')">🗑️</button>`
           : '';
 
-        let studentCell = `
+        const safeAvatar = sanitizeUrl(student.avatar) || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(student.name)}`;
+        const avatarAttrs = isTeacher ? `onclick="triggerAvatarChange('${escapeHtml(student.id)}')"` : '';
+        const nameAttrs = isTeacher ? `onclick="editStudentName('${escapeHtml(student.id)}')"` : '';
+
+        const studentCell = `
           <td>
             <div class="student-info">
-              <img src="${student.avatar}" class="avatar" onclick="triggerAvatarChange(${student.id})" />
+              <img src="${safeAvatar}" alt="${escapeHtml(student.name)}" class="avatar" ${avatarAttrs} />
               <div style="flex:1; min-width: 0;">
-                <strong class="student-name" onclick="editStudentName(${student.id})">${escapeHtml(student.name)}</strong>
+                <strong class="student-name" ${nameAttrs}>${escapeHtml(student.name)}</strong>
               </div>
               ${deleteStudentBtn}
             </div>
           </td>
         `;
 
-        let taskCells = activities.map(act => {
+        const taskCells = activities.map(act => {
           const key = `${student.id}_${act.id}`;
-          const isDone = !!(state.completions || {})[key];
+          const isDone = !!state.completions[key];
+          const tokenSymbol = escapeHtml(act.token || '⭐');
 
           return `
             <td>
-              <button 
-                class="token-btn ${isDone ? '' : 'empty'}" 
-                onclick="toggleToken(${student.id}, '${act.id}')"
-                ${!isTeacher ? 'disabled' : ''}
+              <button
+                type="button"
+                class="token-btn ${isDone ? '' : 'empty'}"
+                onclick="toggleToken('${escapeHtml(student.id)}', '${escapeHtml(act.id)}')"
+                ${!isTeacher ? 'disabled aria-disabled="true"' : ''}
               >
-                ${act.token}
+                ${tokenSymbol}
               </button>
             </td>
           `;
@@ -543,7 +572,7 @@
 
     function editStudentName(studentId) {
       if (!isTeacher) return;
-      const student = state.students.find(s => s.id === studentId);
+      const student = state.students.find(s => String(s.id) === String(studentId));
       if (student) {
         const newName = prompt("Edit Student Name:", student.name);
         if (newName && newName.trim() !== "") {
@@ -568,6 +597,7 @@
       if (newLink === null) return;
 
       const newToken = prompt("Edit Token Icon:", act.token || "⭐");
+      if (newToken === null) return;
 
       act.title = newTitle.trim() || act.title;
       act.date = newDate.trim();
@@ -579,6 +609,7 @@
 
     function renameSection(event, secId) {
       event.stopPropagation();
+      if (!isTeacher) return;
       const sec = state.sections.find(s => s.id === secId);
       if (sec) {
         const newName = prompt("Rename Section:", sec.name);
@@ -591,7 +622,6 @@
 
     function toggleToken(studentId, actId) {
       if (!isTeacher) return;
-      if (!state.completions) state.completions = {};
       const key = `${studentId}_${actId}`;
       state.completions[key] = !state.completions[key];
       saveState();
@@ -606,16 +636,21 @@
       });
     }
 
+    function triggerBannerChange() {
+      if (!isTeacher) return;
+      document.getElementById('global-banner-picker').click();
+    }
+
     async function handleBannerFileSelect(event) {
       const file = event.target.files[0];
-      if (file) {
-        state.banner = await fileToBase64(file);
-        saveState();
-      }
       event.target.value = '';
+      if (!isTeacher || !file) return;
+      state.banner = await fileToBase64(file);
+      await saveState();
     }
 
     async function addSection() {
+      if (!isTeacher) return;
       const name = document.getElementById('new-section-name').value.trim();
       const fileInput = document.getElementById('new-section-cover-file');
       if (!name) return alert("Enter section name");
@@ -625,54 +660,88 @@
         cover = await fileToBase64(fileInput.files[0]);
       }
 
-      if (!state.sections) state.sections = [];
       state.sections.push({ id: 'sec_' + Date.now(), name, cover });
       document.getElementById('new-section-name').value = '';
       fileInput.value = '';
       document.getElementById('section-cover-label').innerText = "📷 Upload Cover";
-      saveState();
+      await saveState();
     }
 
-    function deleteSection(event, secId) {
+    async function deleteSection(event, secId) {
       event.stopPropagation();
+      if (!isTeacher) return;
       if (confirm("Delete section and students?")) {
+        const removedStudentIds = new Set(
+          state.students.filter(s => s.sectionId === secId).map(s => String(s.id))
+        );
+        const removedActIds = new Set(
+          state.activities.filter(a => a.sectionId === secId).map(a => String(a.id))
+        );
+
         state.sections = state.sections.filter(s => s.id !== secId);
         state.students = state.students.filter(s => s.sectionId !== secId);
-        saveState();
+        state.activities = state.activities.filter(a => a.sectionId !== secId);
+
+        Object.keys(state.completions).forEach(key => {
+          const [sId, aId] = key.split('_');
+          if (removedStudentIds.has(sId) || removedActIds.has(aId)) {
+            delete state.completions[key];
+          }
+        });
+
+        if (currentSectionId === secId) {
+          showHome();
+        }
+        await saveState();
       }
     }
 
-    function deleteStudent(studentId) {
+    async function deleteStudent(studentId) {
+      if (!isTeacher) return;
       if (confirm("Remove student?")) {
-        state.students = state.students.filter(s => s.id !== studentId);
-        saveState();
+        state.students = state.students.filter(s => String(s.id) !== String(studentId));
+        Object.keys(state.completions).forEach(key => {
+          if (key.startsWith(`${studentId}_`)) {
+            delete state.completions[key];
+          }
+        });
+        await saveState();
       }
     }
 
-    function deleteActivity(actId) {
+    async function deleteActivity(actId) {
+      if (!isTeacher) return;
       if (confirm("Delete activity?")) {
         state.activities = state.activities.filter(a => a.id !== actId);
-        saveState();
+        Object.keys(state.completions).forEach(key => {
+          if (key.endsWith(`_${actId}`)) {
+            delete state.completions[key];
+          }
+        });
+        await saveState();
       }
     }
 
     function triggerCoverChange(event, secId) {
       event.stopPropagation();
+      if (!isTeacher) return;
       activeEditingSectionId = secId;
       document.getElementById('global-cover-picker').click();
     }
 
     async function handleCoverFileSelect(event) {
       const file = event.target.files[0];
-      if (file && activeEditingSectionId) {
-        const base64 = await fileToBase64(file);
-        const sec = state.sections.find(s => s.id === activeEditingSectionId);
-        if (sec) {
-          sec.cover = base64;
-          saveState();
-        }
-      }
+      const targetId = activeEditingSectionId;
+      activeEditingSectionId = null;
       event.target.value = '';
+      if (!isTeacher || !file || !targetId) return;
+
+      const base64 = await fileToBase64(file);
+      const sec = state.sections.find(s => s.id === targetId);
+      if (sec) {
+        sec.cover = base64;
+        await saveState();
+      }
     }
 
     function triggerAvatarChange(studentId) {
@@ -683,69 +752,85 @@
 
     async function handleAvatarFileSelect(event) {
       const file = event.target.files[0];
-      if (file && activeEditingStudentId) {
-        const base64 = await fileToBase64(file);
-        const student = state.students.find(s => s.id === activeEditingStudentId);
-        if (student) {
-          student.avatar = base64;
-          saveState();
-        }
-      }
+      const targetId = activeEditingStudentId;
+      activeEditingStudentId = null;
       event.target.value = '';
+      if (!isTeacher || !file || !targetId) return;
+
+      const base64 = await fileToBase64(file);
+      const student = state.students.find(s => String(s.id) === String(targetId));
+      if (student) {
+        student.avatar = base64;
+        await saveState();
+      }
     }
 
     async function addStudent() {
+      if (!isTeacher) return;
       const name = document.getElementById('new-student-name').value.trim();
       const fileInput = document.getElementById('new-student-avatar-file');
-      if (!name || !currentSection) return alert("Enter student name");
+      if (!name || !currentSectionId) return alert("Enter student name");
 
       let avatar = `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`;
       if (fileInput.files && fileInput.files[0]) {
         avatar = await fileToBase64(fileInput.files[0]);
       }
 
-      if (!state.students) state.students = [];
       state.students.push({
-        id: Date.now(),
+        id: String(Date.now()),
         name,
-        sectionId: currentSection.id,
+        sectionId: currentSectionId,
         avatar
       });
 
       document.getElementById('new-student-name').value = '';
       fileInput.value = '';
       document.getElementById('student-avatar-label').innerText = "👤 Upload Photo";
-      saveState();
+      await saveState();
     }
 
-    function assignActivity() {
+    async function assignActivity() {
+      if (!isTeacher) return;
       const title = document.getElementById('new-act-title').value.trim();
       const date = document.getElementById('new-act-date').value;
       const link = document.getElementById('new-act-link').value.trim();
       const token = document.getElementById('new-act-token').value;
 
-      if (!title || !currentSection) return alert("Enter task title");
+      if (!title || !currentSectionId) return alert("Enter task title");
 
-      if (!state.activities) state.activities = [];
       state.activities.push({
         id: 'act_' + Date.now(),
         title, date, link, token,
-        sectionId: currentSection.id,
-        term: currentTerm // Automatically binds activity to the active term
+        sectionId: currentSectionId,
+        term: currentTerm
       });
 
       document.getElementById('new-act-title').value = '';
       document.getElementById('new-act-date').value = '';
       document.getElementById('new-act-link').value = '';
-      saveState();
+      await saveState();
+    }
+
+    function sanitizeUrl(url) {
+      if (!url || typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|gif|webp);base64,)/i.test(trimmed)) {
+        return trimmed;
+      }
+      return '';
     }
 
     function escapeHtml(text) {
-      return (text || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return String(text || '')
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function render() {
-      if (currentSection) {
+      if (currentSectionId) {
         renderSectionTable();
       } else {
         renderHome();
